@@ -28,12 +28,16 @@
 #include "fade.h"
 #ifdef PC_PORT
 #include <SDL3/SDL.h>
+#define PICORI_TRACE(...) SDL_Log(__VA_ARGS__)
 #include "port_ppu.h"
 #include "port_runtime_config.h"
 #include "port_tts.h"
 #endif
 #include <math.h>
 #include <stdio.h>
+#ifndef PC_PORT
+#define PICORI_TRACE(...) ((void)0)
+#endif
 
 // copy, erase, start
 #define NUM_FILE_OPERATIONS 3
@@ -906,7 +910,7 @@ static void HandleFileScreenEnter(void) {
     u32 i;
 
 #ifdef PC_PORT
-    SDL_Log("[PICORI-TRACE] FileSelectEnter: begin");
+    PICORI_TRACE("[PICORI-TRACE] FileSelectEnter: begin");
 #endif
     DispReset(1);
 #ifdef PC_PORT
