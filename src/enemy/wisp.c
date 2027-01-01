@@ -22,7 +22,7 @@ typedef struct {
 #endif
     /*0x7c*/ u16 unk_7c;
     /*0x7e*/ u8 unused2[2];
-#ifdef PC_PORT
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
     u8 filler_7c_pc[4];
 #endif
     /*0x80*/ u16 unk_80;
