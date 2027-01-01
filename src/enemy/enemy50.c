@@ -15,9 +15,9 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-#ifdef PC_PORT
-    /* #98 / #99 pattern: 4-byte pad so Enemy::child's 8-byte pointer
-       write doesn't stomp unk_6d. Same template as eyegore.c. */
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
+    /* #98 / #99 pattern: 4-byte pad for 64-bit PC's 8-byte Enemy::child
+       pointer; 32-bit ARM uses the original 4-byte layout. */
     u8 unk_68[0x5 + 4];
 #else
     /*0x68*/ u8 unk_68[0x5];
