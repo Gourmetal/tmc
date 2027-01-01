@@ -115,8 +115,8 @@ local tools_bin = "tools/bin"
 -- True when the active target arch is x86-64. ARM (arm64/aarch64) ports
 -- skip x86-only codegen flags (-mavx2, -mno-ms-bitfields) and the GCC-only
 -- -static-libgcc/-static-libstdc++ (aarch64 llvm-mingw uses -static alone).
--- 32-bit arches are not listed: the PC port targets 64-bit systems only
--- (enforced by a pointer-size static assert in port/port_types.h).
+-- Android armeabi-v7a is built as a compatibility target for legacy 32-bit
+-- Android devices. Keep architecture-specific optimizations gated below.
 local function is_x86_target()
     return is_arch("x64", "x86_64", "amd64")
 end
