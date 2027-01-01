@@ -27,6 +27,7 @@
 #include "gfx.h"
 #include "fade.h"
 #ifdef PC_PORT
+#include <SDL3/SDL.h>
 #include "port_ppu.h"
 #include "port_runtime_config.h"
 #include "port_tts.h"
@@ -904,18 +905,31 @@ void FileSelectTask(void) {
 static void HandleFileScreenEnter(void) {
     u32 i;
 
+#ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: begin");
+#endif
     DispReset(1);
+#ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: DispReset complete");
+#endif
     InitSoundPlayingInfo();
 #ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: sound state initialized");
     gba_MemClear(VRAM, 0x80); // clear palettes
 #else
     MemClear((void*)VRAM, 0x80);
+#endif
+#ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: palette memory cleared");
 #endif
     MessageInitialize();
     EraseAllEntities();
     ClearTileMaps();
     ResetPalettes();
     ResetPaletteTable(0);
+#ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: messages/entities/tilemaps/palettes reset");
+#endif
     MemClear(&gHUD, sizeof(gHUD));
     MemClear(&gFileSelectState, sizeof(gFileSelectState));
     gFileSelectState.unk3 = 7;
@@ -923,16 +937,27 @@ static void HandleFileScreenEnter(void) {
     MemClear(&gUI, sizeof(gUI));
     gUI.lastState = 8;
     SetFileSelectState(STATE_NONE);
+#ifdef PC_PORT
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: UI and state initialized");
+#endif
     InitDMA();
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: InitDMA complete");
     ResetEmptyOrDeletedSaveFile(0);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: save slot 0 read");
     ResetEmptyOrDeletedSaveFile(1);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: save slot 1 read");
     ResetEmptyOrDeletedSaveFile(2);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: save slot 2 read");
     InitVBlankDMA();
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: VBlank DMA initialized");
     sub_080503A8(0x5);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: graphics group 5 loaded");
     LoadPaletteGroup(0x9);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: palette group 9 loaded");
     for (i = 0; i < 26; i++) {
         CreateObject(FILE_SCREEN_OBJECTS, i, 0);
     }
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: 26 screen objects created");
 
     sub_080A70AC(&gUnk_080FC8D0);
     HideButtonR();
@@ -942,8 +967,10 @@ static void HandleFileScreenEnter(void) {
     gScreen.controls.alphaBlend = BLDALPHA_BLEND(15, 10);
     gGFXSlots.unk0 = 1;
     gMain.state = GAMETASK_INIT;
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: display configured; game state set to INIT");
     SoundReq(BGM_FILE_SELECT);
     SetFade(FADE_INSTANT, 8);
+    SDL_Log("[PICORI-TRACE] FileSelectEnter: complete");
 }
 
 static void HandleFileScreenActive(void) {
