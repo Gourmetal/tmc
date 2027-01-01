@@ -42,10 +42,11 @@ PORT_STATIC_ASSERT(sizeof(s8) == 1, "s8 must be 1 byte");
 PORT_STATIC_ASSERT(sizeof(s16) == 2, "s16 must be 2 bytes");
 PORT_STATIC_ASSERT(sizeof(s32) == 4, "s32 must be 4 bytes");
 PORT_STATIC_ASSERT(sizeof(s64) == 8, "s64 must be 8 bytes");
-// Pointer assertions — the PC port targets 64-bit systems only. The N64
-// target is the lone 32-bit-pointer consumer of this header.
-#ifndef TMC_N64
-PORT_STATIC_ASSERT(sizeof(void*) == 8, "PC port targets 64-bit systems only");
+// The desktop PC port currently requires 64-bit pointers. Android also
+// supports 32-bit ARM (armeabi-v7a) for legacy devices, so enforce the
+// desktop restriction only outside Android builds.
+#if !defined(TMC_N64) && !defined(__ANDROID__)
+PORT_STATIC_ASSERT(sizeof(void*) == 8, "Desktop PC port targets 64-bit systems only");
 #endif
 
 #endif // PORT_TYPES_H
