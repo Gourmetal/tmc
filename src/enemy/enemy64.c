@@ -20,7 +20,8 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-    /*0x68*/ #ifdef PC_PORT
+    /*0x68*/
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
     u8 unk_68[0x6 + 4];
 #else
     u8 unk_68[0x6];
@@ -41,6 +42,40 @@ typedef struct {
 PORT_STATIC_ASSERT_OFFSET(Enemy64Entity, unk_6e, 0x6e, 0x9a,
                           "Enemy64Entity unk_6e offset (Enemy::child +4 pad)");
 
+extern void sub_08047EA4(Entity*, u32); // gyorgMale
+
+void sub_080499F0(Enemy64Entity*);
+void sub_08049998(Enemy64Entity*, u32);
+void Enemy64_Action2_SubAction1(Enemy64Entity*);
+void sub_08049944(Enemy64Entity*);
+bool32 sub_08049A8C(Enemy64Entity*);
+void sub_08049AB0(Enemy64Entity*);
+void sub_08049B20(Enemy64Entity*);
+void Enemy64_Init(Enemy64Entity* this);
+void Enemy64_Action1(Enemy64Entity* this);
+void Enemy64_Action2(Enemy64Entity* this);
+void Enemy64_Action3(Enemy64Entity* this);
+void Enemy64_Action4(Enemy64Entity* this);
+void Enemy64_Action1_SubAction0(Enemy64Entity* this);
+void Enemy64_Action1_SubAction1(Enemy64Entity* this);
+void Enemy64_Action2_SubAction0(Enemy64Entity* this);
+void Enemy64_Action2_SubAction1(Enemy64Entity* this);
+void Enemy64_Action2_SubAction2(Enemy64Entity* this);
+void Enemy64_Action2_SubAction3(Enemy64Entity* this);
+void Enemy64_Action2_SubAction4(Enemy64Entity* this);
+void Enemy64_Action2_SubAction5(Enemy64Entity* this);
+void Enemy64_Action3_SubAction0(Enemy64Entity* this);
+void Enemy64_Action3_SubAction1(Enemy64Entity* this);
+void Enemy64_Action3_SubAction2(Enemy64Entity* this);
+void Enemy64_Action3_SubAction3(Enemy64Entity* this);
+void Enemy64_Action4_SubAction0(Enemy64Entity* this);
+void Enemy64_Action4_SubAction1(Enemy64Entity* this);
+void Enemy64_Action4_SubAction2(Enemy64Entity* this);
+void Enemy64_Action4_SubAction3(Enemy64Entity* this);
+void Enemy64_Action4_SubAction4(Enemy64Entity* this);
+void Enemy64_Action4_SubAction5(Enemy64Entity* this);
+void Enemy64_Action4_SubAction6(Enemy64Entity* this);
+void Enemy64_Action4_SubAction7(Enemy64Entity* this);
 extern void sub_08047EA4(Entity*, u32); // gyorgMale
 
 void sub_080499F0(Enemy64Entity*);
