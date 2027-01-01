@@ -326,7 +326,7 @@ static void Port_PumpEvents(void) {
                 Port_PPU_ToggleSmoothing();
                 continue;
             }
-            if (e.key.key == SDLK_F8) {
+            if (e.key.key == SDLK_F8 || e.key.key == SDLK_MENU) {
                 Port_DebugMenu_Toggle();
                 continue;
             }
@@ -511,6 +511,11 @@ static void Port_PumpEvents(void) {
             const bool is_down = (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN);
             const bool is_up = (e.type == SDL_EVENT_GAMEPAD_BUTTON_UP);
             if (is_down || is_up) {
+            if (is_down && (e.gbutton.button == SDL_GAMEPAD_BUTTON_GUIDE ||
+                            e.gbutton.button == SDL_GAMEPAD_BUTTON_MISC1)) {
+                extern void Port_DebugMenu_Toggle(void);
+                Port_DebugMenu_Toggle();
+            }
                 if (e.gbutton.button == SDL_GAMEPAD_BUTTON_BACK)
                     s_select_held = is_down;
                 if (e.gbutton.button == SDL_GAMEPAD_BUTTON_START)
