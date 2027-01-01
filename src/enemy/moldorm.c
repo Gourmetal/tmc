@@ -14,8 +14,8 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-#ifdef PC_PORT
-    u8 unused1[12 + 4]; /* #98/#99 pattern: +4 for Enemy::child PC growth */
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
+    u8 unused1[12 + 4]; /* Extra padding only for 64-bit Enemy::child growth */
 #else
     /*0x68*/ u8 unused1[12];
 #endif
