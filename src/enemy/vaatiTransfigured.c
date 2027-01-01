@@ -17,10 +17,8 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-#ifdef PC_PORT
-    /* #98 / #99 pattern: 4-byte pad so Enemy::child's 8-byte pointer
-       write doesn't stomp unk_6d. Same template as eyegore.c. Without
-       it Vaati phase 2 transformed-form behavior is unpredictable. */
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
+    /* Extra padding is required only for the 64-bit Enemy::child pointer. */
     u8 unused1[5 + 4];
 #else
     /*0x68*/ u8 unused1[5];
