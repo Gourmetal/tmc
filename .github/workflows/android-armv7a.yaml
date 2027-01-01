@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           xmake f -y -p android -a armeabi-v7a --ndk="$TMC_NDK" \
-            --game_version=USA --widescreen_width=384
+            --game_version=USA --widescreen_width=384 --gpu_renderer=n
           xmake build -y tmc_pc
           test -f build/android/armeabi-v7a/libmain.so
           file build/android/armeabi-v7a/libmain.so
