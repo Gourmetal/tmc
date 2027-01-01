@@ -12,9 +12,8 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-#ifdef PC_PORT
-    /* #98/#99 pattern: 4-byte pad so post-Entity fields land at
-       Enemy_PC field offsets matching GBA (PC = GBA + 0x2C). */
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
+    /* 64-bit PC layout includes the additional 4-byte alignment pad. */
     u8 unused1[4 + 4];
 #else
     /*0x68*/ u8 unused1[4];
