@@ -13,11 +13,8 @@
 
 typedef struct {
     /*0x00*/ Entity base;
-#ifdef PC_PORT
-    /* #98 fix: +4 for Enemy::child PC growth. Without it, unk_86 (GBA 0x86 =
-       spritePtr.hi, 0 for a scriptless beetle, read-before-write as a cooldown
-       gate in sub_08021D00) aliases Enemy::field_0x82 = yPos (nonzero) on PC, so
-       the beetle starts on a bogus cooldown. Pattern: eyegore.c. */
+#if defined(PC_PORT) && (__SIZEOF_POINTER__ == 8)
+    /* Extra pointer-alignment padding is needed only on 64-bit PC. */
     u8 unused1[30 + 4];
 #else
     /*0x68*/ u8 unused1[30];
