@@ -511,11 +511,35 @@ static void Port_PumpEvents(void) {
             const bool is_down = (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN);
             const bool is_up = (e.type == SDL_EVENT_GAMEPAD_BUTTON_UP);
             if (is_down || is_up) {
-            if (is_down && (e.gbutton.button == SDL_GAMEPAD_BUTTON_GUIDE ||
-                            e.gbutton.button == SDL_GAMEPAD_BUTTON_MISC1)) {
-                extern void Port_DebugMenu_Toggle(void);
-                Port_DebugMenu_Toggle();
-            }
+                if (is_down && (e.gbutton.button == SDL_GAMEPAD_BUTTON_GUIDE ||
+                                e.gbutton.button == SDL_GAMEPAD_BUTTON_MISC1)) {
+                    extern void Port_DebugMenu_Toggle(void);
+                    Port_DebugMenu_Toggle();
+                    continue;
+                }
+
+                /* When the port menu is open, translate standard gamepad
+                 * controls into the same key actions used by the keyboard.
+                 * This keeps menu navigation independent of the game's GBA
+                 * input mapping (D-pad, A/B, and shoulder paging). */
+                if (is_down && Port_DebugMenu_IsOpen() && !Port_ImGui_WantsTextInput()) {
+                    int menuKey = 0;
+                    switch (e.gbutton.button) {
+                        case SDL_GAMEPAD_BUTTON_DPAD_UP: menuKey = SDLK_UP; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: menuKey = SDLK_DOWN; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: menuKey = SDLK_LEFT; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: menuKey = SDLK_RIGHT; break;
+                        case SDL_GAMEPAD_BUTTON_SOUTH: menuKey = SDLK_RETURN; break;
+                        case SDL_GAMEPAD_BUTTON_EAST: menuKey = SDLK_ESCAPE; break;
+                        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: menuKey = SDLK_PAGEUP; break;
+                        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: menuKey = SDLK_PAGEDOWN; break;
+                        default: break;
+                    }
+                    if (menuKey != 0 && Port_DebugMenu_HandleKey(menuKey)) {
+                        continue;
+                    }
+                }
+
                 if (e.gbutton.button == SDL_GAMEPAD_BUTTON_BACK)
                     s_select_held = is_down;
                 if (e.gbutton.button == SDL_GAMEPAD_BUTTON_START)
