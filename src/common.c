@@ -309,8 +309,22 @@ void MemFill16(u32 value, void* dest, u32 size) {
 
 void MemFill32(u32 value, void* dest, u32 size) {
 #ifdef PC_PORT
-    u32* d = (u32*)port_resolve_addr((uintptr_t)dest);
+    uintptr_t rawDest = (uintptr_t)dest;
+    u32* d = (u32*)port_resolve_addr(rawDest);
     u32 i;
+
+    /* A GBA pointer should be translated by port_resolve_addr before use.
+     * Low unmapped values (for example 0x33be) are never valid host pointers.
+     * Keep the app alive long enough to capture the caller and operation. */
+    if ((uintptr_t)d < 0x10000u) {
+        fprintf(stderr,
+                "[MEMFILL32-FAULT] rejected dest=0x%08lx resolved=0x%08lx "
+                "size=0x%08x value=0x%08x caller=0x%08lx\\n",
+                (unsigned long)rawDest, (unsigned long)(uintptr_t)d, size, value,
+                (unsigned long)(uintptr_t)__builtin_return_address(0));
+        return;
+    }
+
     for (i = 0; i < size / 4; i++) {
         d[i] = value;
     }
