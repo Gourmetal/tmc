@@ -22,7 +22,8 @@ static void* LogPumpThread(void* arg) {
     (void)arg;
     char buf[1024];
     size_t fill = 0;
-    FILE* trace = fopen("picori-diagnostic.log", "w");
+    FILE* trace = fopen("/sdcard/Download/picori-diagnostic.log", "w");
+    if (!trace) trace = fopen("/storage/emulated/0/Download/picori-diagnostic.log", "w");
     if (trace) { fprintf(trace, "Project Picori Android diagnostic log\n"); fflush(trace); }
     for (;;) {
         ssize_t n = read(sPipe[0], buf + fill, sizeof(buf) - 1 - fill);
