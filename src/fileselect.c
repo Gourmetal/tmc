@@ -28,7 +28,7 @@
 #include "fade.h"
 #ifdef PC_PORT
 #include <SDL3/SDL.h>
-#define PICORI_TRACE(...) do { fprintf(stderr, __VA_ARGS__); fputc('\\n', stderr); } while (0)
+#define PICORI_TRACE(...) do { fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } while (0)
 #include "port_ppu.h"
 #include "port_runtime_config.h"
 #include "port_tts.h"
@@ -817,13 +817,13 @@ void SetActiveSave(u32 idx) {
     LoadOptionsFromSave(idx);
 #ifdef PC_PORT
     if (idx < NUM_SAVE_SLOTS) {
-        fprintf(stderr, "[RANDO-TRACE] SetActiveSave: loading sidecar slot %u\\n", idx);
+        fprintf(stderr, "[RANDO-TRACE] SetActiveSave: loading sidecar slot %u\n", idx);
         bool sidecarLoaded = Port_RandoSave_LoadSlot((int)idx);
-        fprintf(stderr, "[RANDO-TRACE] SetActiveSave: sidecar load returned %d\\n", sidecarLoaded ? 1 : 0);
+        fprintf(stderr, "[RANDO-TRACE] SetActiveSave: sidecar load returned %d\n", sidecarLoaded ? 1 : 0);
         if (!sidecarLoaded) {
-            fprintf(stderr, "[RANDO-TRACE] SetActiveSave: entering Rando_Reset\\n");
+            fprintf(stderr, "[RANDO-TRACE] SetActiveSave: entering Rando_Reset\n");
             Rando_Reset();
-            fprintf(stderr, "[RANDO-TRACE] SetActiveSave: returned from Rando_Reset\\n");
+            fprintf(stderr, "[RANDO-TRACE] SetActiveSave: returned from Rando_Reset\n");
         } else if (Rando_IsActive() && !CheckGlobalFlag(EZERO_1ST)) {
             /* Crash-window heal: the sidecar was written before the first
              * EEPROM write of the new-file flow (Port_FileSelectRando_
@@ -843,9 +843,9 @@ void SetActiveSave(u32 idx) {
     }
     /* Recompute eventdefine-driven runtime state (damage multiplier,
      * beep/music mutes) for whichever seed is now active (or none). */
-    fprintf(stderr, "[RANDO-TRACE] SetActiveSave: refreshing runtime state\\n");
+    fprintf(stderr, "[RANDO-TRACE] SetActiveSave: refreshing runtime state\n");
     Rando_Runtime_Refresh();
-    fprintf(stderr, "[RANDO-TRACE] SetActiveSave: runtime refresh returned\\n");
+    fprintf(stderr, "[RANDO-TRACE] SetActiveSave: runtime refresh returned\n");
 #endif
 }
 
