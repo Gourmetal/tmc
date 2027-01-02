@@ -319,7 +319,7 @@ void MemFill32(u32 value, void* dest, u32 size) {
     if ((uintptr_t)d < 0x10000u) {
         fprintf(stderr,
                 "[MEMFILL32-FAULT] rejected dest=0x%08lx resolved=0x%08lx "
-                "size=0x%08x value=0x%08x caller=0x%08lx\\n",
+                "size=0x%08x value=0x%08x caller=0x%08lx\n",
                 (unsigned long)rawDest, (unsigned long)(uintptr_t)d, size, value,
                 (unsigned long)(uintptr_t)__builtin_return_address(0));
         return;
