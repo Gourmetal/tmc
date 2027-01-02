@@ -3305,9 +3305,14 @@ extern "C" void Rando_Reset(void) {
     sLogicCount = 0;
     sLogicFingerprint = 0;
     sRestoredSeed = false;
+    fprintf(stderr, "[RANDO-TRACE] reset: flags cleared; clearing logic overrides\\n");
     RandoLogic_ClearOverrides();
-    if (RandoLogic_IsLoaded())
-        RandoLogic_Reparse();
+    if (RandoLogic_IsLoaded()) {
+        fprintf(stderr, "[RANDO-TRACE] reset: reparsing default logic\\n");
+        bool reparsed = RandoLogic_Reparse();
+        fprintf(stderr, "[RANDO-TRACE] reset: logic reparse returned %d\\n", reparsed ? 1 : 0);
+    }
+    fprintf(stderr, "[RANDO-TRACE] reset: restoring vanilla item table\\n");
     for (size_t i = 0; i < RANDO_LOCATION_COUNT; ++i) {
         randomized_item_table[i] = kLocations[i].vanilla_item;
         randomized_item_subtype_table[i] = 0;
