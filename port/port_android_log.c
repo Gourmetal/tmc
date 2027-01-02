@@ -23,7 +23,7 @@ static void* LogPumpThread(void* arg) {
     char buf[1024];
     size_t fill = 0;
     FILE* trace = fopen("picori-diagnostic.log", "w");
-    if (trace) { fprintf(trace, "Project Picori Android diagnostic log\\n"); fflush(trace); }
+    if (trace) { fprintf(trace, "Project Picori Android diagnostic log\n"); fflush(trace); }
     for (;;) {
         ssize_t n = read(sPipe[0], buf + fill, sizeof(buf) - 1 - fill);
         if (n <= 0) {
@@ -41,7 +41,7 @@ static void* LogPumpThread(void* arg) {
             *nl = '\0';
             if (*start) {
                 __android_log_write(ANDROID_LOG_INFO, "tmc", start);
-                if (trace) { fprintf(trace, "%s\\n", start); fflush(trace); }
+                if (trace) { fprintf(trace, "%s\n", start); fflush(trace); }
             }
             start = nl + 1;
         }
@@ -49,7 +49,7 @@ static void* LogPumpThread(void* arg) {
         memmove(buf, start, fill + 1);
         if (fill >= sizeof(buf) - 2) { /* pathological long line: flush it */
             __android_log_write(ANDROID_LOG_INFO, "tmc", buf);
-            if (trace) { fprintf(trace, "%s\\n", buf); fflush(trace); }
+            if (trace) { fprintf(trace, "%s\n", buf); fflush(trace); }
             fill = 0;
         }
     }
