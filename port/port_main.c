@@ -386,15 +386,6 @@ int main(int argc, char* argv[]) {
     Port_ReserveGbaAddressSpace();
 
 #ifdef __ANDROID__
-    /* First thing: fprintf(stderr) goes to /dev/null on Android — bridge it
-     * into logcat (tag "tmc") so every port log line is visible via adb. */
-    {
-        extern void Port_AndroidLog_Init(void);
-        Port_AndroidLog_Init();
-    }
-#endif
-
-#ifdef __ANDROID__
     /* Every file the port touches (config.json, tmc.sav, assets cache,
      * quicksaves, bugreports) is CWD-relative. On Android the initial CWD
      * is / (unwritable); one chdir makes the whole port land its state in
@@ -426,6 +417,14 @@ int main(int argc, char* argv[]) {
         }
     }
     Port_AndroidStageDefaults();
+#endif
+
+#ifdef __ANDROID__
+    /* Start logging after chdir so the trace file lands in the app data folder. */
+    {
+        extern void Port_AndroidLog_Init(void);
+        Port_AndroidLog_Init();
+    }
 #endif
 
     /* Picori.app: move CWD to ~/Library/Application Support/Picori before
