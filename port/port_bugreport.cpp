@@ -106,6 +106,8 @@ const char* ArchString() {
     return "x86_64";
 #elif defined(__aarch64__) || defined(_M_ARM64)
     return "aarch64";
+#elif defined(__arm__)
+    return "armv7";
 #else
     return "unknown";
 #endif
@@ -232,13 +234,30 @@ bool CopySaveFile(const std::filesystem::path& dest) {
 }
 
 bool CopyProcMaps(const std::filesystem::path& dest) {
-    /* Snapshot /proc/self/maps so the crash IP in backtrace.txt can be
-     * resolved offline (subtract binary load base, then addr2line on the
-     * offset). The handler can't safely call dladdr to do this online —
-     * /proc reads are async-signal-safe via plain syscalls. */
-    std::error_code ec;
-    std::filesystem::copy_file("/proc/self/maps", dest, std::filesystem::copy_options::overwrite_existing, ec);
-    return !ec;
+    /* Use plain file descriptors rather than std::filesystem::copy_file:
+     * Android's older API/filesystem implementations can fail to copy procfs
+     * pseudo-files, leaving an empty maps.txt in an otherwise valid bundle. */
+    int in = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+    if (in < 0) return false;
+    int out = open(dest.string().c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (out < 0) { close(in); return false; }
+    char buf[4096];
+    bool ok = true;
+    for (;;) {
+        ssize_t n = read(in, buf, sizeof(buf));
+        if (n == 0) break;
+        if (n < 0) { ok = false; break; }
+        ssize_t off = 0;
+        while (off < n) {
+            ssize_t w = write(out, buf + off, static_cast<size_t>(n - off));
+            if (w <= 0) { ok = false; break; }
+            off += w;
+        }
+        if (!ok) break;
+    }
+    close(in);
+    if (close(out) != 0) ok = false;
+    return ok;
 }
 
 /* Set by the collision guard (src/collision.c). Plain scalars, written from the
@@ -339,6 +358,14 @@ CrashRegs ExtractCrashRegs(void* ucontext) {
     r.ip = reinterpret_cast<void*>(uc->uc_mcontext.pc);
     r.sp = reinterpret_cast<void*>(uc->uc_mcontext.sp);
     r.lr = reinterpret_cast<void*>(uc->uc_mcontext.regs[30]);
+#elif defined(__linux__) && defined(__arm__)
+    /* Android's 32-bit ARM ucontext stores the interrupted core registers
+     * in mcontext_t. Without this branch the crash IP is incorrectly logged
+     * as zero on ARMv7 devices such as the MECOOL BB2. */
+    r.ip = reinterpret_cast<void*>(uc->uc_mcontext.arm_pc);
+    r.sp = reinterpret_cast<void*>(uc->uc_mcontext.arm_sp);
+    r.bp = reinterpret_cast<void*>(uc->uc_mcontext.arm_fp);
+    r.lr = reinterpret_cast<void*>(uc->uc_mcontext.arm_lr);
 #elif defined(__APPLE__) && defined(__x86_64__)
     r.ip = reinterpret_cast<void*>(uc->uc_mcontext->__ss.__rip);
     r.sp = reinterpret_cast<void*>(uc->uc_mcontext->__ss.__rsp);
@@ -464,9 +491,15 @@ void WriteBacktracePosix(const std::filesystem::path& path, const CrashRegs& reg
             fp_link = saved_rbp;
         }
     }
-#elif defined(__aarch64__)
+#elif defined(__aarch64__) || defined(__arm__)
     if (regs.lr) {
         std::fprintf(fp, "Caller (lr): 0x%lx\n", static_cast<unsigned long>(reinterpret_cast<uintptr_t>(regs.lr)));
+    }
+    if (regs.sp) {
+        std::fprintf(fp, "Stack pointer: 0x%lx\n", static_cast<unsigned long>(reinterpret_cast<uintptr_t>(regs.sp)));
+    }
+    if (regs.bp) {
+        std::fprintf(fp, "Frame pointer: 0x%lx\n", static_cast<unsigned long>(reinterpret_cast<uintptr_t>(regs.bp)));
     }
 #endif
     std::fflush(fp); /* CHECKPOINT 2 — raw frame chain durable */
