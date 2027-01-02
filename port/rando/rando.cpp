@@ -3305,14 +3305,14 @@ extern "C" void Rando_Reset(void) {
     sLogicCount = 0;
     sLogicFingerprint = 0;
     sRestoredSeed = false;
-    fprintf(stderr, "[RANDO-TRACE] reset: flags cleared; clearing logic overrides\\n");
+    fprintf(stderr, "[RANDO-TRACE] reset: flags cleared; clearing logic overrides\n");
     RandoLogic_ClearOverrides();
     if (RandoLogic_IsLoaded()) {
-        fprintf(stderr, "[RANDO-TRACE] reset: reparsing default logic\\n");
+        fprintf(stderr, "[RANDO-TRACE] reset: reparsing default logic\n");
         bool reparsed = RandoLogic_Reparse();
-        fprintf(stderr, "[RANDO-TRACE] reset: logic reparse returned %d\\n", reparsed ? 1 : 0);
+        fprintf(stderr, "[RANDO-TRACE] reset: logic reparse returned %d\n", reparsed ? 1 : 0);
     }
-    fprintf(stderr, "[RANDO-TRACE] reset: restoring vanilla item table\\n");
+    fprintf(stderr, "[RANDO-TRACE] reset: restoring vanilla item table\n");
     for (size_t i = 0; i < RANDO_LOCATION_COUNT; ++i) {
         randomized_item_table[i] = kLocations[i].vanilla_item;
         randomized_item_subtype_table[i] = 0;
@@ -3322,11 +3322,15 @@ extern "C" void Rando_Reset(void) {
     }
     extern void Rando_Entrance_ClearAssignments(void);
     extern void Rando_Music_ClearAssignments(void);
+    fprintf(stderr, "[RANDO-TRACE] reset: clearing entrance assignments\n");
     Rando_Entrance_ClearAssignments();
+    fprintf(stderr, "[RANDO-TRACE] reset: clearing music assignments\n");
     Rando_Music_ClearAssignments();
     sLocationAwardPending = false;
+    fprintf(stderr, "[RANDO-TRACE] reset: clearing spoiler data\n");
     sSpoiler.clear();
     fprintf(stderr, "[RANDO] reset to vanilla\n");
+    fprintf(stderr, "[RANDO-TRACE] reset: return\n");
 }
 
 extern "C" bool Rando_IsActive(void) {
